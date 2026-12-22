@@ -8,75 +8,114 @@
 \documentclass[a4paper,10pt]{extarticle}
 
 \usepackage[
-top=1.3cm,
-bottom=1.3cm,
+top=1.15cm,
+bottom=1.45cm,
+footskip=0.65cm, % footer baseline 0.8cm above the paper edge; top/bottom shifted together so the text height (and page breaks) stay the same
 left=1.6cm,
 right=1.6cm,
 ]{geometry}
 \usepackage{titlesec}
 \usepackage{needspace}
+\usepackage[normalem]{ulem}
+\renewcommand{\ULthickness}{0.4pt}
+\setlength{\ULdepth}{1.6pt}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \usepackage{fontspec}
-\usepackage{xeCJK}       % kept so Chinese text can be added back if needed
-\usepackage[hidelinks]{hyperref}
+\usepackage[colorlinks=true, urlcolor=link, linkcolor=link]{hyperref}
+\usepackage{fontawesome5}
+\usepackage{etoolbox}
+\newcommand{\contact}[3]{\href{#1}{{\footnotesize\color{accent}#2}\hspace{0.3em}#3}}
 
-\setmainfont{LibertinusSerif}[
+\setmainfont{Cochineal}[
   Extension=.otf,
-  UprightFont=*-Regular,
-  BoldFont=*-Semibold,
+  UprightFont=*-Roman,
+  BoldFont=*-Bold,
   ItalicFont=*-Italic,
-  BoldItalicFont=*-SemiboldItalic,
+  BoldItalicFont=*-BoldItalic,
+  Numbers=Lining,
 ]
-\setCJKmainfont{Noto Serif TC}
 
-\definecolor{accent}{RGB}{20,60,120}
-\definecolor{subtle}{gray}{0.35}
+\definecolor{accent}{RGB}{0,33,71}     % headings, item titles
+\definecolor{link}{RGB}{35,90,165}     % clickable links
+\definecolor{venue}{RGB}{140,30,30}   % publication venues
+\definecolor{subtle}{gray}{0.40}       % dates, locations, notes
+\linespread{1.06}
 
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
-\fancyfoot[R]{\footnotesize\color{subtle}Jie-Ying Lee \textperiodcentered{} \thepage}
+\fancyfoot[R]{\small\color{subtle}Jie-Ying Lee \textperiodcentered{} \thepage}
+% Plain-text URLs in the last page's footer, for viewers that drop hyperlinks.
+\fancypagestyle{lastpage}{%
+  \fancyhf{}%
+  \fancyfoot[L]{\small\color{black!80}\textbf{Links:}\enspace
+    \href{https://jayinnn.dev/}{\nolinkurl{https://jayinnn.dev}}\enspace\textperiodcentered\enspace
+    \href{https://scholar.google.com/citations?user=mKB6voEAAAAJ}{\nolinkurl{https://scholar.google.com/citations?user=mKB6voEAAAAJ}}\enspace\textperiodcentered\enspace
+    \href{https://github.com/jayin92}{\nolinkurl{https://github.com/jayin92}}}%
+  \fancyfoot[R]{\small\color{subtle}Jie-Ying Lee \textperiodcentered{} \thepage}}
+\AtEndDocument{\thispagestyle{lastpage}}
 
 \urlstyle{rm}
 \raggedbottom
 \raggedright
+\frenchspacing % no extra space after periods in Jan./Sep./Prof.
 \setlength{\parindent}{0pt}
 \setlength{\tabcolsep}{0in}
 
 % Sections formatting
 \titleformat{\section}
-  {\needspace{5\baselineskip}\large\scshape\bfseries\color{accent}}{}{0em}{}[\vspace{1pt}{\color{accent}\titlerule}]
-\titlespacing*{\section}{0pt}{10pt}{5pt}
+  {\needspace{5\baselineskip}\Large\scshape\color{accent}}{}{0em}{}[\vspace{1pt}{\color{accent!35}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{4pt}{6pt}
 
 %-------------------------
 % Custom commands
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-\newcommand{\link}[2]{\href{#1}{\color{accent}[#2]}}
+% My name in author lists
+\newcommand{\me}{\uline{Jie-Ying Lee}}
+\newcommand{\linkicon}[1]{%
+  \ifstrequal{#1}{Project}{\faGlobe}{%
+  \ifstrequal{#1}{arXiv}{\faFile*[regular]}{%
+  \ifstrequal{#1}{Code}{\faGithub}{%
+  \ifstrequal{#1}{Report}{\faBook}{}}}}}
+\newcommand{\link}[2]{\hspace{0.45em}\href{#1}{\linkicon{#2}\,#2}}
 
 % Generic list used by every section
 \newenvironment{cvlist}
-  {\begin{itemize}[leftmargin=1em, itemsep=2pt, topsep=0pt, parsep=0pt, label=\textbullet]}
+  {\begin{itemize}[leftmargin=1em, itemsep=5pt, topsep=0pt, parsep=0pt, label=\raisebox{0.1ex}{\small\color{accent}$\bullet$}]}
   {\end{itemize}}
 
 % Education: {institution}{location}{degree}{dates}{optional detail line}
 \newcommand{\edu}[5]{%
-  \item \textbf{#1} \hfill #2\\
-  \textit{#3} \hfill \textit{#4}%
+  \item \textbf{#1} \hfill {\color{subtle}#2}\\
+  \textit{#3} \hfill {\color{subtle}#4}%
   \ifx\relax#5\relax\else\\#5\fi}
 
 % Experience: {organization}{role}{dates}{description}
 \newcommand{\exper}[4]{%
-  \item \textbf{#1} \,\textendash\, \textit{#2} \hfill #3\\*
+  \item \textbf{#1} \,\textendash\, \textit{#2} \hfill {\color{subtle}#3}\\*
   #4}
 
-% Publication: {title}{authors}{venue}{links}
+% Venue labels: published (red) / preprint (gray); column sized to the widest label
+\newlength{\venuew}
+\AtBeginDocument{\settowidth{\venuew}{SIGGRAPH 2024}}
+\newcommand{\vbadge}[1]{{\color{venue}#1}}
+\newcommand{\rbadge}[1]{{\color{subtle}#1}}
+
+% Publications: venue in a left column (as in Prof. Liu's CV)
+\newenvironment{publist}
+  {\begin{itemize}[leftmargin=\dimexpr\venuew+0.6em\relax, labelwidth=\venuew, labelsep=0.6em, align=right, itemsep=4pt, topsep=0pt, parsep=0pt]}
+  {\end{itemize}}
+% Publication: {title}{authors}{venue, may contain \\}{links}
 \newcommand{\pub}[4]{%
-  \item \textbf{#1}\\*
-  #2\\*
-  {\small\textit{#3}\ifx\relax#4\relax\else\quad #4\fi}}
+  \item[{\smash{\parbox[t]{\venuew}{\leavevmode\raggedleft #3}}}] {\color{accent}\textbf{#1}}\\*
+  {\small #2\ifx\relax#4\relax\else\unskip\nobreak\hfil\penalty50\hskip0.8em\hbox{}\nobreak\hfill\mbox{#4}\fi}}
+
+% Sub-bullets inside an experience entry
+\newenvironment{subitems}
+  {\begin{itemize}[leftmargin=1em, itemsep=1pt, topsep=1pt, parsep=0pt, label=\textendash]}
+  {\end{itemize}}
 
 % Labeled one-liner: {label}{text}
 \newcommand{\cvitem}[2]{\item \textbf{#1}: #2}
@@ -88,203 +127,138 @@ right=1.6cm,
 
 %----------HEADING-----------------
 \begin{center}
-  {\fontsize{24pt}{28pt}\selectfont\bfseries Jie-Ying Lee}\\[5pt]
-  \small
-  \href{mailto:jieying.lee.jay@gmail.com}{jieying.lee.jay@gmail.com}%
-  \enspace\textperiodcentered\enspace \href{https://jayinnn.dev/}{jayinnn.dev}%
-  \enspace\textperiodcentered\enspace \href{https://scholar.google.com/citations?user=mKB6voEAAAAJ}{Google Scholar}%
-  \enspace\textperiodcentered\enspace \href{https://github.com/jayin92}{github.com/jayin92}%
-  \enspace\textperiodcentered\enspace \href{https://www.linkedin.com/in/jayinnn/}{linkedin.com/in/jayinnn}%
-  \enspace\textperiodcentered\enspace +886-977-122-420%
+  {\fontsize{24pt}{28pt}\selectfont\bfseries Jie-Ying Lee}\\[6pt]
+  \small\hypersetup{urlcolor=black!80}%
+  \contact{mailto:jieying.lee.jay@gmail.com}{\faEnvelope[regular]}{jieying.lee.jay@gmail.com}\quad
+  \contact{https://jayinnn.dev/}{\faGlobe}{jayinnn.dev}\quad
+  \contact{https://scholar.google.com/citations?user=mKB6voEAAAAJ}{\faGraduationCap}{Google Scholar}\quad
+  \contact{https://github.com/jayin92}{\faGithub}{jayin92}\quad
+  \contact{https://www.linkedin.com/in/jayinnn/}{\faLinkedin}{jayinnn}%
+  \hypersetup{urlcolor=link}%
 \end{center}
 \vspace{-6pt}
 
 %-----------RESEARCH INTERESTS-----------------
 \section{Research Interests}
-{Moving from 3D vision and generative 3D (NeRF, 3D Gaussian Splatting) toward robot learning: (1) unified, flexible interfaces that let existing robot policies take in new sensing modalities such as vision, touch, and sound; (2) robots that continually improve themselves after deployment.}
+{Robot learning, multimodal sensing, VLM agents, and 3D computer vision.\\
+Exploring \emph{self-onboarding}: enabling robots to autonomously interpret new sensors and integrate them into a unified world belief.}
 
 %-----------EDUCATION-----------------
 \section{Education}
 \begin{cvlist}
   \edu{National Yang Ming Chiao Tung University}{Hsinchu, Taiwan}
-      {Ph.D. Student in Computer Science (Direct-Entry); withdrawing}{Sep. 2025 -- Jan. 2027 (expected)}{}
+      {Ph.D. Student in Computer Science (Direct-Entry); withdrawing in Jan. 2027}{Sep. 2025 -- Jan. 2027}{}
   \edu{National Yang Ming Chiao Tung University}{Hsinchu, Taiwan}
-      {B.S. in Computer Science}{Jul. 2021 -- Jun. 2025}
-      {GPA: 4.23/4.3 (Overall), 4.26/4.3 (Major); Ranking: 10/184 (4.42\%)}
+      {B.S. in Computer Science; \upshape GPA: 4.23/4.3; Ranking: 8/167}{Sep. 2021 -- Jun. 2025}
+      {Relevant courses (A+ unless noted): Deep Learning, Machine Learning (A), Artificial Intelligence, Visual Recognition, Advances in 3D Vision, Computer Vision for UAV Autopilot, Image Processing, Probability, Statistics, Linear Algebra}
   \edu{ETH Zurich}{Zurich, Switzerland}
       {Exchange Student, Department of Computer Science}{Sep. 2024 -- Feb. 2025}
-      {Courses: Computer Graphics (6.0/6.0), Visual Computing (6.0/6.0), Computer Vision (5.5/6.0)}
+      {Courses: Computer Graphics (6.0/6.0) and Computer Vision (5.5/6.0), both master's level; Visual Computing (6.0/6.0)}
 \end{cvlist}
 
 %-----------PUBLICATIONS-----------------
-\section{Publications}
-{\footnotesize\color{subtle} * denotes equal contribution; \textsuperscript{\dag} denotes corresponding author.}\vspace{2pt}
-\begin{cvlist}
+\section{Publications\hfill{\normalfont\footnotesize\color{subtle}* equal contribution; \textsuperscript{\dag} corresponding author}}
+\begin{publist}
 \pub{Skyfall-GS: Synthesizing Immersive 3D Urban Scenes from Satellite Imagery}
-    {\textbf{Jie-Ying Lee}, Yi-Ruei Liu, Shr-Ruei Tsai, Wei-Cheng Chang, Chung-Ho Wu, Jiewen Chan, Zhenjun Zhao, Chieh Hubert Lin, Yu-Lun Liu}
-    {European Conference on Computer Vision (ECCV), 2026.}
-    {\link{https://skyfall-gs.jayinnn.dev/}{Project} \link{https://arxiv.org/abs/2510.15869}{arXiv}}\\
-    {Synthesizes photorealistic, city-block scale 3D urban scenes from satellite imagery using diffusion models, eliminating the need for expensive 3D scanning and manual annotation while enabling real-time exploration.}
-
-\pub{YoCausal: How Far is Video Generation from World Model? A Causality Perspective}
-    {You-Zhe Xie, Yu-Hsuan Li, \textbf{Jie-Ying Lee}, Kaipeng Zhang, Yu-Lun Liu, Zhixiang Wang}
-    {arXiv preprint, 2026. Under review.}
-    {\link{https://www.youzhexie.me/papers/YoCausal/index.html}{Project} \link{https://arxiv.org/abs/2605.30346}{arXiv}}
-
-\pub{Pantheon360: Taming Digital Twin Generation via 3D-Aware 360° Video Diffusion}
-    {Ting-Hsuan Chen*, Ying-Huan Chen*, Tao Tu, \textbf{Jie-Ying Lee}, Cho-Ying Wu, Fangzhou Lin, Hengyuan Zhang, David Paz, Xinyu Huang, Yuliang Guo\textsuperscript{\dag}, Yu-Lun Liu\textsuperscript{\dag}, Yue Wang\textsuperscript{\dag}, Liu Ren}
-    {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026.}
-    {\link{https://koi953215.github.io/pantheon360_page/}{Project} \link{https://arxiv.org/abs/2605.25449}{arXiv}}
-
-\pub{BRDFusion: Physics Meets Generation for Urban Scene Inverse Rendering}
-    {Yi-Ruei Liu, \textbf{Jie-Ying Lee}, Zheng-Hui Huang, Yu-Lun Liu\textsuperscript{\dag}, Chih-Hao Lin\textsuperscript{\dag}}
-    {arXiv preprint, 2026. Under review.}
-    {\link{https://shigon255.github.io/brdfusion-page/}{Project} \link{https://arxiv.org/abs/2606.17049}{arXiv}}
-
-\pub{LightsOut: Diffusion-based Outpainting for Enhanced Lens Flare Removal}
-    {Shr-Ruei Tsai, Wei-Cheng Chang, \textbf{Jie-Ying Lee}, Chih-Hai Su, Yu-Lun Liu}
-    {IEEE/CVF International Conference on Computer Vision (ICCV), 2025.}
-    {\link{https://ray-1026.github.io/lightsout/}{Project} \link{https://arxiv.org/abs/2510.15868}{arXiv}}
-
-\pub{See, Point, Fly: A Learning-Free VLM Framework for Universal Unmanned Aerial Navigation}
-    {Chih-Yao Hu*, Yang-Sen Lin*, Yuna Lee, Chih-Hai Su, \textbf{Jie-Ying Lee}, Shr-Ruei Tsai, Chin-Yang Lin, Kuan-Wen Chen, Tsung-Wei Ke, Yu-Lun Liu}
-    {Conference on Robot Learning (CoRL), 2025.}
-    {\link{https://spf-web.pages.dev/}{Project} \link{https://arxiv.org/abs/2509.22653}{arXiv}}
-
-\pub{AuraFusion360: Augmented Unseen Region Alignment for Reference-based 360° Unbounded Scene Inpainting}
-    {Chung-Ho Wu*, Yang-Jung Chen*, Ying-Huan Chen, \textbf{Jie-Ying Lee}, Bo-Hsu Ke, Chun-Wei Tuan Mu, Yi-Chuan Huang, Chin-Yang Lin, Min-Hung Chen, Yen-Yu Lin, Yu-Lun Liu}
-    {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2025.}
-    {\link{https://kkennethwu.github.io/aurafusion360/}{Project} \link{https://arxiv.org/abs/2502.05176}{arXiv}}
-
-\pub{SpectroMotion: Dynamic 3D Reconstruction of Specular Scenes}
-    {Cheng-De Fan, Chen-Wei Chang, Yi-Ruei Liu, \textbf{Jie-Ying Lee}, Jiun-Long Huang, Yu-Chee Tseng, Yu-Lun Liu}
-    {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2025.}
-    {\link{https://cdfan0627.github.io/spectromotion/}{Project} \link{https://arxiv.org/abs/2410.17249}{arXiv}}
+    {\me{}, Yi-Ruei Liu, Shr-Ruei Tsai, Wei-Cheng Chang, Chung-Ho Wu, Jiewen Chan, Zhenjun Zhao, Chieh Hubert Lin, Yu-Lun~Liu}
+    {\vbadge{ECCV 2026}}
+    {\link{https://skyfall-gs.jayinnn.dev/}{Project} \link{https://arxiv.org/abs/2510.15869}{arXiv} \link{https://github.com/jayin92/Skyfall-GS}{Code} {\color{subtle}\hspace{0.45em}\faStar\,1k+}}\\
+    {Synthesizes real-time explorable, city-block-scale 3D urban scenes from satellite imagery alone, using diffusion models to refine appearance without 3D scanning or manual annotation.}
 
 \pub{BoostMVSNeRFs: Boosting MVS-based NeRFs to Generalizable View Synthesis in Large-scale Scenes}
-    {Chih-Hai Su*, Chih-Yao Hu*, Shr-Ruei Tsai*, \textbf{Jie-Ying Lee}*, Chin-Yang Lin, Yu-Lun Liu}
-    {ACM Special Interest Group on Computer Graphics and Interactive Techniques (SIGGRAPH), 2024.}
-    {\link{https://su-terry.github.io/BoostMVSNeRFs/}{Project} \link{https://arxiv.org/abs/2407.15848}{arXiv}}
-\end{cvlist}
+    {Chih-Hai Su*, Chih-Yao Hu*, Shr-Ruei Tsai*, \me{}*, Chin-Yang Lin, Yu-Lun~Liu}
+    {\vbadge{SIGGRAPH 2024}}
+    {\link{https://su-terry.github.io/BoostMVSNeRFs/}{Project} \link{https://arxiv.org/abs/2407.15848}{arXiv} \link{https://github.com/Su-Terry/BoostMVSNeRFs}{Code}}
+
+\pub{BRDFusion: Physics Meets Generation for Urban Scene Inverse Rendering}
+    {Yi-Ruei Liu, \me{}, Zheng-Hui Huang, Yu-Lun~Liu\textsuperscript{\dag}, Chih-Hao Lin\textsuperscript{\dag}}
+    {\rbadge{arXiv 2026}}
+    {\link{https://shigon255.github.io/brdfusion-page/}{Project} \link{https://arxiv.org/abs/2606.17049}{arXiv} \link{https://github.com/shigon255/BRDFusion}{Code}}
+
+\pub{YoCausal: How Far is Video Generation from World Model? A Causality Perspective}
+    {You-Zhe Xie, Yu-Hsuan Li, \me{}, Kaipeng Zhang, Yu-Lun~Liu, Zhixiang Wang}
+    {\rbadge{arXiv 2026}}
+    {\link{https://www.youzhexie.me/papers/YoCausal/index.html}{Project} \link{https://arxiv.org/abs/2605.30346}{arXiv} \link{https://github.com/youzhe0305/YoCausal}{Code}}
+
+\pub{Pantheon360: Taming Digital Twin Generation via 3D-Aware 360° Video Diffusion}
+    {Ting-Hsuan Chen*, Ying-Huan Chen*, Tao Tu, \me{}, Cho-Ying Wu, Fangzhou Lin, Hengyuan Zhang, David Paz, Xinyu Huang, Yuliang Guo\textsuperscript{\dag}, Yu-Lun~Liu\textsuperscript{\dag}, Yue Wang\textsuperscript{\dag}, Liu Ren}
+    {\vbadge{CVPR 2026}}
+    {\link{https://koi953215.github.io/pantheon360_page/}{Project} \link{https://arxiv.org/abs/2605.25449}{arXiv}}
+
+\pub{See, Point, Fly: A Learning-Free VLM Framework for Universal Unmanned Aerial Navigation}
+    {Chih-Yao Hu*, Yang-Sen Lin*, Yuna Lee, Chih-Hai Su, \me{}, Shr-Ruei Tsai, Chin-Yang Lin, Kuan-Wen Chen, Tsung-Wei Ke, Yu-Lun~Liu}
+    {\vbadge{CoRL 2025}}
+    {\link{https://spf-web.pages.dev/}{Project} \link{https://arxiv.org/abs/2509.22653}{arXiv} \link{https://github.com/Hu-chih-yao/see-point-fly}{Code}}
+
+\pub{LightsOut: Diffusion-based Outpainting for Enhanced Lens Flare Removal}
+    {Shr-Ruei Tsai, Wei-Cheng Chang, \me{}, Chih-Hai Su, Yu-Lun~Liu}
+    {\vbadge{ICCV 2025}}
+    {\link{https://ray-1026.github.io/lightsout/}{Project} \link{https://arxiv.org/abs/2510.15868}{arXiv} \link{https://github.com/ray-1026/LightsOut-official}{Code}}
+
+\pub{AuraFusion360: Augmented Unseen Region Alignment for Reference-based 360° Unbounded Scene Inpainting}
+    {Chung-Ho Wu*, Yang-Jung Chen*, Ying-Huan Chen, \me{}, Bo-Hsu Ke, Chun-Wei Tuan Mu, Yi-Chuan Huang, Chin-Yang Lin, Min-Hung Chen, Yen-Yu Lin, Yu-Lun~Liu}
+    {\vbadge{CVPR 2025}}
+    {\link{https://kkennethwu.github.io/aurafusion360/}{Project} \link{https://arxiv.org/abs/2502.05176}{arXiv} \link{https://github.com/kkennethwu/AuraFusion360_official}{Code}}
+
+\enlargethispage{\baselineskip}% keep SpectroMotion on page 1
+\pub{SpectroMotion: Dynamic 3D Reconstruction of Specular Scenes}
+    {Cheng-De Fan, Chen-Wei Chang, Yi-Ruei Liu, \me{}, Jiun-Long Huang, Yu-Chee Tseng, Yu-Lun~Liu}
+    {\vbadge{CVPR 2025}}
+    {\link{https://cdfan0627.github.io/spectromotion/}{Project} \link{https://arxiv.org/abs/2410.17249}{arXiv} \link{https://github.com/cdfan0627/SpectroMotion}{Code}}
+\end{publist}
 
 %-----------EXPERIENCES-----------------
 \section{Experience}
 \begin{cvlist}
-\exper{Google}{Software Engineer, Pixel Camera Team}{Sep. 2025 -- Present}
-  {Building on-device perception for computational photography. Mentoring an intern on real-time camera composition control driven by LLM-generated state machines.}
+\exper{Computational Photography Lab, NYCU}{Student Researcher (part-time since Sep. 2025)}{Aug. 2023 -- Present}
+  {Advised by Prof. \href{https://yulunalexliu.github.io/}{Yu-Lun~Liu}, working on 3D scene synthesis, generative models for vision, and embodied AI. First author of Skyfall-GS (ECCV 2026); co-first author of BoostMVSNeRFs (SIGGRAPH 2024). For See, Point, Fly (CoRL 2025), helped formalize the problem, design the experiments, and run the real-world demos. Also contributed to work on video diffusion, scene inpainting, dynamic reconstruction, and lens-flare removal (CVPR, ICCV), plus inverse rendering and video generation (arXiv 2026).}
 
-\exper{CompPhoto Lab, NYCU}{Research Assistant and System Administrator}{Aug. 2023 -- Present}
-  {Advised by Prof. Yu-Lun Liu. Working on 3D scene synthesis, generative models for vision, and embodied AI, with a focus on NeRF, 3D Gaussian Splatting, and vision-language navigation. Led Skyfall-GS (ECCV 2026), which synthesizes immersive 3D urban scenes from satellite imagery. Currently working on interfacing pretrained robot policies with new sensor modalities.}
+\needspace{5\baselineskip}% keep the Google entry on one page
+\exper{Google}{Software Engineer, Pixel Camera Team (full-time)}{Sep. 2025 -- Present}
+  {\textit{Software Engineer III since Nov. 2026; Software Engineer II, Sep. 2025 -- Nov. 2026}
+  \begin{subitems}
+    \item Building on-device perception for computational photography.
+    \item Mentored an intern on real-time camera composition control driven by VLM-generated state machines.
+  \end{subitems}}
 
 \exper{Google}{Software Engineering Intern, Pixel Camera Team}{Jun. 2024 -- Sep. 2024}
-  {Brought the Segment Anything Model (SAM) to mobile devices by distilling it into a lightweight MobileNetV4, with only a 4\% performance drop and 20 ms latency (8x faster) on a mobile TPU.}
-
-\exper{IT Center of CS Department, NYCU}{Teaching Assistant, WWW and System Group}{Jul. 2022 -- Jun. 2025}
-  {Built the backend of the department's TA contact information system, including database schema design, RESTful APIs, and API documentation, following a merge-request and CI/CD workflow.}
+  {Distilled the ViT-B image encoder of the Segment Anything Model (SAM) into MobileNetV4 (22--40$\times$ fewer parameters) with feature-level distillation on 1\% of SA-1B, staying within 4 mIoU points of the ViT-B teacher at 20 ms latency (8$\times$ faster) on a mobile TPU.}
 
 \exper{Microsoft}{Research \& Development Intern, Bing Geocoding}{Sep. 2023 -- Jun. 2024}
-  {Extended a backend component to support a new data format with dashboard visualization; validated the DeepCAL address-parsing model and improved its training pipeline.}
+  {Validated the DeepCAL address-parsing model and improved its training pipeline.}
 
-\exper{Appier}{Backend Engineer Summer Intern}{Jul. 2023 -- Sep. 2023}
-  {Built a system that automatically computes and visualizes per-customer, per-feature cloud costs, replacing manual estimation and achieving a 7200x speedup; gathered requirements from PMs and sales.}
+\exper{Appier}{Backend Engineer Intern}{Jul. 2023 -- Sep. 2023}
+  {Automated per-customer, per-feature cloud cost tracking, reducing a week of manual estimation to under two minutes.}
+
+\exper{IT Center, NYCU CS}{Teaching Assistant, WWW and System Group}{Jul. 2022 -- Jun. 2025}
+  {Built the backend of the department's TA contact information system.}
 
 \end{cvlist}
 
 %-----------SERVICE-----------------
-\section{Academic Service}
+\section{Service and Leadership}
 \begin{cvlist}
 \cvitem{Reviewer}{ECCV 2026, SIGGRAPH Asia 2026, ACCV 2026, WACV 2027, IJCV}
 \cvitem{Teaching Assistant}{Image and Video Generation, NYCU (2025 Fall)}
+\cvitem{Organizer, NYCU CS Camp (2023--2026)}{Annual summer camp introducing 100 high school students to computer science through classes; led the curriculum team for two years.}
+\cvitem{President, NYCU Taoyuan Association (2022--2023)}{Led 60 members to run orientation events for 50+ new students.}
 \end{cvlist}
 
 %-----------AWARDS-----------------
 \section{Awards}
 \begin{cvlist}
-\cvitem{Shun-I Chu Zyxel Scholarship}{Awarded to one of only two computer science students for exceptional academic performance (2024).}
-\cvitem{NSTC Research Grant for University Students}{Awarded the undergraduate research grant by the National Science and Technology Council, Taiwan (2024).}
-\cvitem{Third Place of the NYCU CS Undergraduate Research Competition}{Awarded for the project ``BEVGaussian: Generate Scene-level 3D Gaussian from BEV image'' (2024).}
-\cvitem{Bronze Award of The 2022 ICPC Asia Taoyuan Regional Programming Contest}{Ranked 32nd of 100 teams; second among bronze-award teams.}
-\cvitem{Academic Achievements Award in 2021 Fall Semester}{Top 5\% in the class.}
-\cvitem{Fundamental Course Award of Discrete Mathematics, Digital Circuit Design, Data Structures \& Object-oriented Programming and Introduction to Algorithms}{Top 5\% of these courses.}
-\cvitem{High School Science Awards}{Macronix Award at the 19th Macronix Science Award (top award; the only recipient in ten years); Second Place at the 60th National Primary and High School Science Fair (highest prize awarded, as no first place was given; 8 finalists, each a city-level first-place winner); Fourth Prize at the 2021 Taiwan International Science Fair (21 international participants).}
+\cvitem{Shun-I Chu Zyxel Scholarship (2024)}{One of two NYCU CS students selected each year for academic excellence.}
+\cvitem{NSTC Research Grant for University Students (2024)}{Undergraduate research grant from the National Science and Technology Council, Taiwan, for the project ``Unbounded 3D Natural Scene Generation,'' advised by Prof.\ Yu-Lun Liu.}
+\cvitem{Honorable Mention, NYCU CS Undergraduate Research Competition (2024)}{BEVGaussian, generating scene-level 3D Gaussians from bird's-eye-view (BEV) images.}
+\item \textbf{Bronze Award, ICPC Asia Taoyuan Regional Contest (2022)}
+\cvitem{High School Research: Realistic Terrain Generation with GANs}{Turned height maps into realistic terrain and satellite imagery, trained on self-collected elevation and satellite data. Macronix Award, 19th Macronix Science Award (top award; the only recipient in ten years); Second Place, 60th National Primary and High School Science Fair (highest prize awarded); Fourth Prize, 2021 Taiwan International Science Fair. \mbox{\link{https://github.com/jayin92/TerrainGAN}{Code}}}
 \end{cvlist}
 
 %-----------PROJECTS-----------------
 \section{Projects}
 \begin{cvlist}
-\cvitem{Physically-based Renderer (ETH Zurich Computer Graphics)}{Extended the Nori ray tracer in C++ with Monte Carlo path tracing, multiple importance sampling, and a dielectric BSDF. In a two-person final project, implemented heterogeneous participating media with single- and multiple-scattering volumetric path tracers to render a waterfall cave scene; selected for the final round of the course rendering competition. (Dec. 2024) \link{https://blog.jayinnn.dev/posts/eth-cg24-final-project/}{Blog}}
-\cvitem{Operating System Capstone: Bare-metal Kernel on Raspberry Pi}{Implemented a bare-metal OS kernel in C and assembly for Raspberry Pi 3B+ (ARMv8-A, AArch64) across eight labs: UART shell and mailbox interface, a self-hosted UART bootloader with device tree parsing, exception and interrupt handling, a buddy-system memory allocator, threads and user processes with system calls and signals, virtual memory, and a virtual file system with tmpfs, initramfs, and device file systems. (Jun. 2024) \link{https://github.com/jayin92/osc2024/tree/110550088}{Code}}
-\cvitem{P Language Compiler (NYCU Compiler Design)}{Built a complete compiler in C++ for P, a Pascal-like language, using flex and bison: scanner, parser, AST construction, semantic analysis with symbol tables, and RISC-V code generation executed on the Spike simulator. (Jan. 2024) \link{https://github.com/jayin92/NYCU-intro-to-compiler}{Code}}
-% \resumeSubItem{BEVGaussian: Generate Scene-level 3D Gaussian from BEV image}{In this work, we aim to generate scene-level 3D Gaussians from bird's-eye view (BEV) images, including satellite images, heightmaps, and semantic maps. Existing methods are limited to object-level generation and cannot produce scene-level 3D Gaussians. To address this, we leverage existing object generation techniques to create high-quality 3D Gaussians from BEV images and then integrate these objects into the scene. Our approach is training-free and allows for easy modification of the 3D scenes by using BEV images as input. (Jun. 2024)}
-% \resumeSubItem{Camp Management System (Vue.js, Nuxt.js, Vuetify.js, PostgreSQL, Python, Django)}{The final project for the introduction to database system. Designed to manage applicant data and support multiple reviewers in evaluating applicant information and assigning scores. Using Nuxt and Vuetify to create a modern-looking frontend. Also used Django as the backend to create a RESTful API server. \href{https://github.com/jayin92/camp-management-system}{\underline{Link}} (Jan. 2023)}
-
-%\resumeSubItem{AccountingTGBot (Python, Firebase, CI/CD, Heroku)}{An accounting bot that allows users to record expenses via the Telegram application. Used Firebase as database for instant syncing and fast deployment.  \href{https://github.com/jayin92/AccountingTGBot}{\underline{Link}} (Jun. 2022)}
-%\vspace{2pt}
-%\resumeSubItem{UbikeAnywhereBot (Python, API, Crawler)}{A Telegram Bot for Ubike route planning. The Bot first asks the user for their starting point and destination, and uses the PTX API provided by the government to obtain the names, coordinates, available bikes, and available spaces of all Ubike stations in Taiwan. 
-%% Using those data, bot calculates the nearest available Ubike station to the starting point and destination, and inputs these four locations into Google Maps for navigation. 
-% \href{https://github.com/jayin92/UBikeAnywhereBot}{\underline{Link}} (Jul. 2019)}
+\cvitem{Physically Based Renderer (ETH Zurich Computer Graphics)}{Extended the Nori ray tracer in C++ with path tracing, multiple importance sampling, and dielectrics; in a two-person final project, implemented heterogeneous participating media with volumetric path tracing to render a waterfall cave; selected as a finalist in the course rendering competition. \mbox{(Dec. 2024)\link{https://blog.jayinnn.dev/eth-cg24/project/}{Report}}}
+\cvitem{Bare-metal Kernel on Raspberry Pi (NYCU Operating System Capstone)}{Implemented a bare-metal OS kernel in C and assembly for Raspberry Pi 3B+ (AArch64), including a bootloader, interrupt handling, a buddy memory allocator, user processes with system calls, virtual memory, and a virtual file system. \mbox{(Jun. 2024)\link{https://github.com/jayin92/osc2024/tree/110550088}{Code}}}
 \end{cvlist}
-
-%\vspace{-0.75em}
-%\section{Extracurricular Activities}
-%  \resumeSubHeadingListStart
-%  \setlength\itemsep{0.25em}
-%  \resumeSubheading
-%  	      {NYCU Computer Science Student Association}{}
-%  	      {Co-leader of Information Group}{Jul. 2023 - Present}
-%  	      % \\vspace{0.5pt}
-%  	      
-%  	      Led 3 members to maintain the service provided by the student association, including past exam system, introduction of CS department for high school and several web services.
-%      
-%     
-%       \resumeSubheading
-%           {NYCU Taoyaun Association}{}
-%           {President}{Jul. 2022 - Jul. 2023}
-%           % \\vspace{0.5pt}
-%           
-%           Led 60 members from various of departments to organized welcoming camp, campus tour for over 50 students. By engaging in activity preparation, I acquired the skills to effectively communicate and collaborate with individuals from diverse backgrounds.
-%  \resumeSubheading
-%      {SITCON 2022 Agenda Committee}{}
-%      {Member}{Mar. 2022 - Sep. 2022}
-%      % \vspace{-0.5pt}
-%      
-%     	Organized events and review agendas at SITCON (the largest student information conference in East Asia), also responsible for organizing the forum that delved into the issues of information education in Taiwan.
-%   
-%
-%         \vspace{1pt}
-%         	\iffalse
-%  \resumeSubheading
-%      {SITCON 2022 Agenda Committee}{}
-%      {Member}{Mar. 2022 - Sep. 2022}
-%      % \vspace{-0.5pt}
-%      
-%        	Organized events and review agendas at SITCON (the largest student information conference in East Asia), also responsible for organizing the forum that delved into the issues of information education in Taiwan.
-%      \vspace{1pt}
-%
-%	\resumeSubheading
-%	      {NYCU Computer Science Student Association}{}
-%	      {Co-leader of Information Group}{Jul. 2023 - Present}
-%	      % \\vspace{0.5pt}
-%	      
-%	      Led 3 members to maintain the service provided by the student association, including past exam system, introduction of CS department for high school and several web services.
-%    
-%   
-%    \vspace{1pt}
-%    
-%    \resumeSubheading
-%    {SITCON 2022 Agenda Committee}{}
-%    {Member}{Mar. 2022 - Sep. 2022}
-%    % \vspace{-0.5pt}
-%    
-%   	Organized events and review agendas at SITCON (the largest student information conference in East Asia), also responsible for organizing the forum that delved into the issues of information education in Taiwan.
-%    \vspace{1pt}
-%    \resumeSubheading
-%    {Wu-Ling High School Information Study Group}{}
-%    {Co-founder, Leader and Lecturer}{Sep. 2019 - Jul. 2021}
-%    % \vspace{-0.5pt}
-%    
-%    Found the study group in the second year of high school. Teaching over 60 students basic C++, data structure and algorithms, also holding programming competitions to encourage learning.
-%    \fi
-%\resumeSubHeadingListEnd
 
 \end{document}
